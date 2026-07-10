@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plateform — Tech Demo Prototype v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --dusk-900:#14171f;
+    --dusk-800:#1c2029;
+    --dusk-700:#272c38;
+    --paper:#f3e9d2;
+    --ink:#2b2320;
+    --ink-soft:#5b5148;
+    --saffron:#e8a33d;
+    --saffron-deep:#c67f22;
+    --stamp-red:#c1442d;
+    --leaf:#4c7a56;
+    --rail-blue:#3f6b8a;
+    --radius-card:18px;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #232838 0%, transparent 60%),
+      radial-gradient(900px 500px at 90% 10%, #1a2634 0%, transparent 55%),
+      linear-gradient(180deg, var(--dusk-900), #0e1015 100%);
+    font-family:'Space Grotesk', sans-serif;
+    color:var(--paper);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:36px 16px 60px;
+  }
+  .demo-label{ text-align:center; margin-bottom:22px; max-width:420px; }
+  .demo-label .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--saffron); display:block; margin-bottom:6px;
+  }
+  .demo-label h1{ font-family:'Anton', sans-serif; font-weight:400; font-size:28px; margin:0; }
+  .demo-label p{ font-size:12.5px; color:#9aa0ad; margin:6px 0 0; }
+
+  .phone{
+    position:relative; width:378px; height:812px;
+    background:linear-gradient(160deg,#0b0d12,#15181f);
+    border-radius:46px; padding:14px;
+    box-shadow:0 40px 80px -20px rgba(0,0,0,.6), 0 0 0 1px #000, inset 0 0 0 2px #2a2e38;
+  }
+  .screen{
+    position:relative; width:100%; height:100%;
+    background:var(--dusk-800); border-radius:34px; overflow:hidden;
+    display:flex; flex-direction:column;
+  }
+  .statusbar{
+    height:34px; flex:0 0 auto; display:flex; align-items:center; justify-content:space-between;
+    padding:0 24px; font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--paper); opacity:.85;
+  }
+  .notch{ position:absolute; top:14px; left:50%; transform:translateX(-50%); width:120px; height:22px; background:#0b0d12; border-radius:14px; z-index:20; }
+
+  .content{ flex:1 1 auto; overflow-y:auto; padding:14px 16px 90px; -webkit-overflow-scrolling:touch; }
+  .content::-webkit-scrollbar{ width:0; }
+  .view{ display:none; animation:fadeIn .25s ease; }
+  .view.active{ display:block; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .tabbar{
+    position:absolute; bottom:0; left:0; right:0; height:78px;
+    display:flex; align-items:flex-start; justify-content:space-around; padding-top:10px;
+    background:linear-gradient(180deg, transparent, rgba(20,23,31,.92) 20%, var(--dusk-900) 60%);
+    backdrop-filter:blur(6px); border-top:1px solid #ffffff12; z-index:15;
+  }
+  .tab{ display:flex; flex-direction:column; align-items:center; gap:4px; background:none; border:none;
+    color:#8a90a0; font-family:'IBM Plex Mono', monospace; font-size:10px; cursor:pointer; padding:4px 8px; }
+  .tab svg{ width:20px; height:20px; stroke:#8a90a0; fill:none; stroke-width:1.8; }
+  .tab.active{ color:var(--saffron); }
+  .tab.active svg{ stroke:var(--saffron); }
+
+  .eyebrow-sm{ font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--saffron); margin:0 0 4px; }
+  h2.screen-title{ font-family:'Anton', sans-serif; font-weight:400; font-size:22px; margin:0 0 2px; }
+  .sub{ font-size:12.5px; color:#9aa0ad; margin:0 0 14px; }
+
+  /* countdown banner */
+  .cutoff-banner{
+    display:flex; align-items:center; justify-content:space-between;
+    background:linear-gradient(135deg, #2a2116, var(--dusk-700));
+    border:1px solid var(--saffron); border-radius:14px; padding:12px 14px; margin-bottom:14px;
+  }
+  .cutoff-banner .lbl{ font-size:11px; color:#c7ccd6; }
+  .cutoff-banner .time{ font-family:'IBM Plex Mono', monospace; font-size:18px; color:var(--saffron); }
+
+  /* ticket / coupon motif */
+  .ticket{
+    position:relative; background:var(--paper); color:var(--ink); border-radius:var(--radius-card);
+    padding:14px 16px; margin-bottom:12px; box-shadow:0 10px 24px -10px #000000aa; border:1.5px dashed #00000030;
+  }
+  .ticket::before, .ticket::after{
+    content:""; position:absolute; top:50%; transform:translateY(-50%); width:16px; height:16px;
+    background:var(--dusk-800); border-radius:50%;
+  }
+  .ticket::before{ left:-8px; }
+  .ticket::after{ right:-8px; }
+
+  .meal-row{ display:flex; align-items:center; gap:12px; }
+  .meal-icon{ width:44px; height:44px; border-radius:12px; flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+    font-size:20px; background:linear-gradient(135deg,#ffe1a8,#f0b45f); }
+  .meal-name{ font-weight:600; font-size:13.5px; margin:0 0 2px; }
+  .meal-time{ font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--ink-soft); }
+  .special-tag{
+    display:inline-block; font-family:'IBM Plex Mono', monospace; font-size:9px; letter-spacing:.05em;
+    color:#fff; background:var(--stamp-red); border-radius:6px; padding:2px 6px; margin-left:6px;
+  }
+
+  .btn-row{ display:flex; gap:8px; margin-top:8px; }
+  .btn{ border:none; border-radius:11px; padding:10px; font-family:'Space Grotesk', sans-serif; font-weight:600;
+    font-size:12.5px; cursor:pointer; transition:transform .15s ease; flex:1; }
+  .btn:active{ transform:scale(.96); }
+  .btn-book{ background:var(--ink); color:var(--paper); }
+  .btn-book.booked{ background:var(--leaf); color:#fff; }
+  .btn-skip{ background:transparent; color:var(--stamp-red); border:1.5px solid var(--stamp-red); }
+  .btn-full{ width:100%; flex:none; }
+
+  /* skip reason inline panel */
+  .skip-panel{ display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #00000030; }
+  .skip-panel.show{ display:block; }
+  .skip-panel p{ font-size:11px; color:var(--ink-soft); margin:0 0 8px; }
+  .skip-panel .paid-note{
+    font-size:11px; color:var(--stamp-red); background:#c1442d15; border-radius:8px; padding:7px 9px; margin-bottom:8px;
+  }
+  .reason-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .reason-chip{
+    font-family:'IBM Plex Mono', monospace; font-size:10px; padding:6px 10px; border-radius:16px;
+    border:1px solid #00000030; background:transparent; color:var(--ink); cursor:pointer;
+  }
+  .reason-chip.picked{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
+
+  .streak-card{ display:flex; align-items:center; gap:14px; background:var(--dusk-700); border-radius:var(--radius-card);
+    padding:14px 16px; margin-bottom:14px; border:1px solid #ffffff14; }
+  .flame{ font-size:26px; filter:drop-shadow(0 0 10px #e8a33d55); animation:flicker 2.4s infinite ease-in-out; }
+  @keyframes flicker{ 0%,100%{ transform:scale(1) rotate(0deg);} 50%{ transform:scale(1.08) rotate(-2deg);} }
+  .streak-text b{ color:var(--saffron); font-family:'Anton', sans-serif; font-weight:400; font-size:16px; }
+  .streak-text p{ margin:2px 0 0; font-size:11.5px; color:#9aa0ad; }
+
+  .today-card{ background:var(--dusk-700); border:1px solid #ffffff14; border-radius:var(--radius-card); padding:14px 16px; margin-bottom:14px; }
+  .today-card .lbl{ font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.1em; color:#9aa0ad; text-transform:uppercase; }
+  .rating-row{ display:none; gap:10px; margin-top:10px; justify-content:center; }
+  .rating-row.show{ display:flex; }
+  .rating-emoji{ font-size:26px; background:none; border:2px solid transparent; border-radius:12px; padding:6px 10px; cursor:pointer; }
+  .rating-emoji.picked{ border-color:var(--saffron); background:#e8a33d1a; }
+
+  .menu-section-title{ font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#9aa0ad; margin:16px 0 8px; }
+  .menu-section-title:first-child{ margin-top:0; }
+  .chips{ display:flex; gap:8px; margin-bottom:14px; overflow-x:auto; }
+  .chip{ flex:0 0 auto; font-family:'IBM Plex Mono', monospace; font-size:11px; padding:7px 13px; border-radius:20px;
+    border:1px solid #ffffff22; color:#c7ccd6; background:var(--dusk-700); cursor:pointer; white-space:nowrap; }
+  .chip.active{ background:var(--saffron); border-color:var(--saffron); color:#241a08; font-weight:600; }
+
+  .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-bottom:6px; }
+  .cal-cell{ aspect-ratio:1; border-radius:8px; display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono', monospace; font-size:10.5px; background:var(--dusk-700); color:#c7ccd6; border:1px solid #ffffff10; }
+  .cal-cell.special{ background:var(--stamp-red); color:#fff; font-weight:700; }
+  .cal-cell.today{ border:1.5px solid var(--saffron); color:var(--saffron); }
+  .cal-legend{ display:flex; gap:14px; font-size:10.5px; color:#9aa0ad; margin-bottom:16px; }
+  .cal-legend span{ display:flex; align-items:center; gap:5px; }
+  .swatch{ width:10px; height:10px; border-radius:3px; display:inline-block; }
+
+  /* State pass — railway route */
+  .route-wrap{ background:var(--dusk-700); border:1px solid #ffffff14; border-radius:var(--radius-card); padding:16px; margin-bottom:14px; }
+  .route-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px; }
+  .route-head b{ font-family:'Anton', sans-serif; font-weight:400; font-size:15px; color:var(--saffron); }
+  .route-head span{ font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:#9aa0ad; }
+  .route-line{ position:relative; padding-left:6px; }
+  .route-line::before{ content:""; position:absolute; left:20px; top:10px; bottom:10px; width:3px; background:repeating-linear-gradient(180deg, var(--rail-blue) 0 6px, transparent 6px 11px); }
+  .stop{ position:relative; display:flex; align-items:center; gap:12px; padding:9px 0; }
+  .stop-dot{ width:42px; height:42px; border-radius:50%; flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+    font-size:18px; z-index:1; position:relative; }
+  .stop-dot.filled{ background:var(--paper); color:var(--ink); border:2.5px solid var(--stamp-red); box-shadow:0 4px 10px -4px #000000aa; }
+  .stop-dot.empty{ background:var(--dusk-800); border:2px dashed #ffffff33; color:#ffffff33; }
+  .stop-info b{ font-size:12.5px; display:block; }
+  .stop-info span{ font-size:10px; color:#9aa0ad; font-family:'IBM Plex Mono', monospace; }
+  .milestone-flag{
+    font-family:'IBM Plex Mono', monospace; font-size:9.5px; color:var(--saffron);
+    background:#e8a33d1a; border:1px dashed var(--saffron); border-radius:6px; padding:2px 7px; margin-left:auto;
+  }
+
+  .points-card{ background:linear-gradient(135deg, #2a2116, var(--dusk-700)); border:1px solid var(--saffron);
+    border-radius:var(--radius-card); padding:18px; text-align:center; margin-bottom:16px; }
+  .points-card .num{ font-family:'IBM Plex Mono', monospace; font-size:32px; color:var(--saffron); }
+  .points-card .lbl{ font-size:11px; color:#9aa0ad; margin-top:2px; }
+
+  .reward-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .reward-name{ font-weight:600; font-size:13px; margin:0 0 2px; }
+  .reward-cost{ font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--ink-soft); }
+  .btn-small{ padding:8px 13px; font-size:11.5px; width:auto; border-radius:20px; flex:none; }
+
+  .badge-shelf{ display:flex; gap:12px; margin-top:2px; overflow-x:auto; }
+  .badge{ flex:0 0 auto; width:64px; text-align:center; }
+  .badge-icon{ width:50px; height:50px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #ffe1a8, var(--saffron-deep));
+    display:flex; align-items:center; justify-content:center; font-size:20px; margin:0 auto 6px; border:2px solid #ffffff30; }
+  .badge span{ font-size:9.5px; color:#c7ccd6; line-height:1.2; display:block; }
+
+  .avatar{ width:58px; height:58px; border-radius:50%; background:linear-gradient(135deg, var(--saffron), var(--stamp-red));
+    display:flex; align-items:center; justify-content:center; font-family:'Anton', sans-serif; font-size:20px; color:#1a1206; }
+  .profile-header{ display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+  .profile-name{ font-family:'Anton', sans-serif; font-weight:400; font-size:18px; margin:0; }
+  .profile-sub{ font-size:11.5px; color:#9aa0ad; margin:2px 0 0; }
+
+  .stats-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:18px; }
+  .stat-box{ background:var(--dusk-700); border:1px solid #ffffff14; border-radius:12px; padding:10px 6px; text-align:center; }
+  .stat-box .n{ font-family:'IBM Plex Mono', monospace; font-size:15px; color:var(--saffron); }
+  .stat-box .n.warn{ color:var(--stamp-red); }
+  .stat-box .l{ font-size:8.5px; color:#9aa0ad; margin-top:2px; line-height:1.2; }
+
+  .settings-list{ display:flex; flex-direction:column; gap:1px; border-radius:12px; overflow:hidden; border:1px solid #ffffff14; }
+  .settings-row{ display:flex; align-items:center; justify-content:space-between; background:var(--dusk-700); padding:12px 14px; font-size:12.5px; }
+  .settings-row .v{ color:#9aa0ad; font-family:'IBM Plex Mono', monospace; font-size:11px; }
+
+  .toast{ position:absolute; bottom:96px; left:50%; transform:translateX(-50%) translateY(10px);
+    background:var(--paper); color:var(--ink); padding:10px 16px; border-radius:12px; font-size:12px; font-weight:600;
+    box-shadow:0 10px 24px -8px #000000aa; opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease;
+    z-index:30; white-space:nowrap; max-width:300px; text-align:center; }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  .footer-note{ max-width:378px; margin-top:22px; text-align:center; font-size:11px; color:#6a7080; }
+
+  /* ===== brand splash ===== */
+  .splash{
+    position:absolute; inset:0; z-index:50; border-radius:34px;
+    background:
+      radial-gradient(500px 300px at 50% 20%, #2a2116 0%, transparent 60%),
+      linear-gradient(160deg, var(--dusk-900), #0b0d12);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:16px; padding:30px; text-align:center;
+    transition:opacity .5s ease, visibility .5s ease;
+  }
+  .splash.hide{ opacity:0; visibility:hidden; pointer-events:none; }
+  .brand-mark{
+    width:76px; height:76px; border-radius:50%;
+    border:2.5px dashed var(--saffron);
+    display:flex; align-items:center; justify-content:center;
+    animation:spin-slow 16s linear infinite;
+  }
+  .brand-mark .inner{
+    width:56px; height:56px; border-radius:50%;
+    background:linear-gradient(135deg, var(--saffron), var(--stamp-red));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Anton', sans-serif; font-size:26px; color:#1a1206;
+    animation:spin-slow-rev 16s linear infinite;
+  }
+  @keyframes spin-slow{ from{ transform:rotate(0deg);} to{ transform:rotate(360deg);} }
+  @keyframes spin-slow-rev{ from{ transform:rotate(0deg);} to{ transform:rotate(-360deg);} }
+  .brand-word{ font-family:'Anton', sans-serif; font-size:26px; letter-spacing:.02em; margin:0; }
+  .brand-tag{ font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.08em; color:var(--saffron); text-transform:uppercase; margin:0; }
+  .brand-sub{ font-size:12px; color:#9aa0ad; max-width:230px; line-height:1.5; margin:4px 0 8px; }
+  .enter-btn{
+    font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:13px;
+    background:var(--saffron); color:#1a1206; border:none; border-radius:24px; padding:11px 26px; cursor:pointer;
+  }
+  .header-mark{ display:flex; align-items:center; gap:6px; }
+  .header-mark .dot{ width:16px; height:16px; border-radius:50%; background:linear-gradient(135deg, var(--saffron), var(--stamp-red)); flex:0 0 auto; }
+  .header-mark span{ font-family:'Anton', sans-serif; font-size:13px; letter-spacing:.02em; }
+
+  .community-pill{
+    display:flex; align-items:center; gap:8px; font-size:11.5px; color:#c7ccd6;
+    background:var(--dusk-700); border:1px solid #ffffff14; border-radius:14px; padding:9px 12px; margin-bottom:14px;
+  }
+  .community-pill .avatars{ display:flex; }
+  .community-pill .avatars span{
+    width:20px; height:20px; border-radius:50%; border:2px solid var(--dusk-700); margin-left:-8px;
+    background:linear-gradient(135deg, var(--saffron), var(--stamp-red)); display:inline-block;
+  }
+  .community-pill .avatars span:first-child{ margin-left:0; }
+
+  .identity-card{
+    display:flex; align-items:center; gap:14px; background:linear-gradient(135deg,#2a2116, var(--dusk-700));
+    border:1px solid var(--saffron); border-radius:var(--radius-card); padding:14px 16px; margin-bottom:16px;
+  }
+  .identity-card .lvl-badge{
+    width:50px; height:50px; border-radius:50%; flex:0 0 auto;
+    background:radial-gradient(circle at 35% 30%, #ffe1a8, var(--saffron-deep));
+    display:flex; align-items:center; justify-content:center; font-size:20px; border:2px solid #ffffff30;
+  }
+  .identity-card b{ font-family:'Anton', sans-serif; font-weight:400; font-size:15px; color:var(--saffron); display:block; }
+  .identity-card p{ margin:2px 0 0; font-size:11px; color:#9aa0ad; }
+</style>
+</head>
+<body>
+
+  <div class="demo-label">
+    <span class="eyebrow">Tech Demo · Built around the real system</span>
+    <h1>Plateform</h1>
+    <p>Fixed menu · ₹13,600/month · book by 10:30 PM · scan to redeem. Tap around — the interactions are live.</p>
+  </div>
+
+  <div class="phone">
+    <div class="screen">
+      <div class="notch"></div>
+      <div class="statusbar"><span>9:41</span><span>Plateform</span></div>
+
+      <div class="content">
+
+        <!-- ============ HOME ============ -->
+        <div class="view active" id="view-home">
+          <p class="eyebrow-sm">Good evening, Aarav</p>
+          <h2 class="screen-title">Book Tomorrow</h2>
+          <p class="sub">Cutoff locks bookings for tomorrow's kitchen prep</p>
+
+          <div class="cutoff-banner">
+            <div><div class="lbl">Booking closes at</div><div class="time">10:30 PM</div></div>
+            <div style="text-align:right;"><div class="lbl">Time left</div><div class="time" id="countdown">2h 14m</div></div>
+          </div>
+
+          <!-- Breakfast -->
+          <div class="ticket" data-meal="breakfast">
+            <div class="meal-row">
+              <div class="meal-icon">🥞</div>
+              <div style="flex:1">
+                <p class="meal-name">Ragi Pancakes + Honey</p>
+                <span class="meal-time">Breakfast · 7:30–9:00</span>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-book" onclick="toggleBook(this)">Book</button>
+              <button class="btn btn-skip" onclick="toggleSkip(this)">Skip</button>
+            </div>
+            <div class="skip-panel">
+              <div class="paid-note">This meal's already covered in your ₹13,600 plan — skipping means paying again outside.</div>
+              <p>Quick reason (helps the kitchen plan better):</p>
+              <div class="reason-chips">
+                <button class="reason-chip" onclick="pickReason(this)">Repetitive</button>
+                <button class="reason-chip" onclick="pickReason(this)">Quality worry</button>
+                <button class="reason-chip" onclick="pickReason(this)">Eating out</button>
+                <button class="reason-chip" onclick="pickReason(this)">Not hungry</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lunch -->
+          <div class="ticket" data-meal="lunch">
+            <div class="meal-row">
+              <div class="meal-icon">🍛</div>
+              <div style="flex:1">
+                <p class="meal-name">Rajma Chawal Bowl</p>
+                <span class="meal-time">Lunch · 12:30–2:00</span>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-book" onclick="toggleBook(this)">Book</button>
+              <button class="btn btn-skip" onclick="toggleSkip(this)">Skip</button>
+            </div>
+            <div class="skip-panel">
+              <div class="paid-note">This meal's already covered in your ₹13,600 plan — skipping means paying again outside.</div>
+              <p>Quick reason (helps the kitchen plan better):</p>
+              <div class="reason-chips">
+                <button class="reason-chip" onclick="pickReason(this)">Repetitive</button>
+                <button class="reason-chip" onclick="pickReason(this)">Quality worry</button>
+                <button class="reason-chip" onclick="pickReason(this)">Eating out</button>
+                <button class="reason-chip" onclick="pickReason(this)">Not hungry</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dinner - special -->
+          <div class="ticket" data-meal="dinner">
+            <div class="meal-row">
+              <div class="meal-icon">🎉</div>
+              <div style="flex:1">
+                <p class="meal-name">Hyderabadi Biryani Night <span class="special-tag">SPECIAL · 1 OF 5</span></p>
+                <span class="meal-time">Dinner · 7:30–9:00</span>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-book" onclick="toggleBook(this)">Book</button>
+              <button class="btn btn-skip" onclick="toggleSkip(this)">Skip</button>
+            </div>
+            <div class="skip-panel">
+              <div class="paid-note">This is one of only 5 special dinners this month — skipping means paying again outside.</div>
+              <p>Quick reason (helps the kitchen plan better):</p>
+              <div class="reason-chips">
+                <button class="reason-chip" onclick="pickReason(this)">Repetitive</button>
+                <button class="reason-chip" onclick="pickReason(this)">Quality worry</button>
+                <button class="reason-chip" onclick="pickReason(this)">Eating out</button>
+                <button class="reason-chip" onclick="pickReason(this)">Not hungry</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="streak-card">
+            <div class="flame">🔥</div>
+            <div class="streak-text">
+              <b>6-day redemption streak</b>
+              <p>Streak only grows when you scan &amp; eat, not just book</p>
+            </div>
+          </div>
+
+          <div class="today-card" id="today-card">
+            <div class="lbl">Today · already booked</div>
+            <p class="meal-name" style="margin:6px 0 8px;">Lunch — Sambar Rice Bowl</p>
+            <button class="btn btn-book btn-full" id="scan-btn" onclick="simulateScan()">Simulate Scan (at counter)</button>
+            <div class="rating-row" id="rating-row">
+              <button class="rating-emoji" onclick="rate(this)">😞</button>
+              <button class="rating-emoji" onclick="rate(this)">😐</button>
+              <button class="rating-emoji" onclick="rate(this)">😄</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ MENU & CALENDAR ============ -->
+        <div class="view" id="view-menu">
+          <p class="eyebrow-sm">Fixed menu · 15 / 22 / 10 / 5</p>
+          <h2 class="screen-title">Menu &amp; Calendar</h2>
+          <p class="sub">The full rotation, so "always the same" isn't a guess</p>
+
+          <div class="chips">
+            <div class="chip active" onclick="switchMenuTab(this,'list')">List</div>
+            <div class="chip" onclick="switchMenuTab(this,'cal')">Month Calendar</div>
+          </div>
+
+          <div id="menu-list">
+            <p class="menu-section-title">Breakfast · 15 items in rotation</p>
+            <div class="ticket">
+              <div class="meal-row">
+                <div class="meal-icon">🥞</div>
+                <div style="flex:1"><p class="meal-name">Ragi Pancakes + Honey</p><span class="meal-time">Today</span></div>
+              </div>
+            </div>
+            <p class="menu-section-title">Lunch · 22 items in rotation</p>
+            <div class="ticket">
+              <div class="meal-row">
+                <div class="meal-icon">🍲</div>
+                <div style="flex:1"><p class="meal-name">Sambar Rice Bowl</p><span class="meal-time">Today</span></div>
+              </div>
+            </div>
+            <div class="ticket">
+              <div class="meal-row">
+                <div class="meal-icon">🍛</div>
+                <div style="flex:1"><p class="meal-name">Rajma Chawal Bowl</p><span class="meal-time">Tomorrow</span></div>
+              </div>
+            </div>
+            <p class="menu-section-title">Dinner · 10 regular + 5 special</p>
+            <div class="ticket">
+              <div class="meal-row">
+                <div class="meal-icon">🎉</div>
+                <div style="flex:1"><p class="meal-name">Hyderabadi Biryani Night <span class="special-tag">SPECIAL</span></p><span class="meal-time">Tomorrow</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="menu-cal" style="display:none;">
+            <div class="cal-legend">
+              <span><span class="swatch" style="background:var(--stamp-red);"></span>Special dinner</span>
+              <span><span class="swatch" style="background:transparent; border:1.5px solid var(--saffron);"></span>Today</span>
+            </div>
+            <div class="cal-grid" id="cal-grid"></div>
+          </div>
+        </div>
+
+        <!-- ============ STATE PASS ============ -->
+        <div class="view" id="view-pass">
+          <p class="eyebrow-sm">Earned only when you scan &amp; eat</p>
+          <h2 class="screen-title">State Pass</h2>
+          <p class="sub">Every redeemed meal stamps its home state</p>
+
+          <div class="route-wrap">
+            <div class="route-head"><b>6 of 10 states visited</b><span>Full Thali Pass at 10</span></div>
+            <div class="route-line">
+              <div class="stop">
+                <div class="stop-dot filled">🍛</div>
+                <div class="stop-info"><b>Punjab</b><span>Rajma Chawal · redeemed</span></div>
+              </div>
+              <div class="stop">
+                <div class="stop-dot filled">🌯</div>
+                <div class="stop-info"><b>West Bengal</b><span>Egg Roll · redeemed</span></div>
+              </div>
+              <div class="stop">
+                <div class="stop-dot filled">🍲</div>
+                <div class="stop-info"><b>Tamil Nadu</b><span>Sambar Rice · redeemed</span></div>
+              </div>
+              <div class="stop">
+                <div class="stop-dot filled">🥟</div>
+                <div class="stop-info"><b>Sikkim</b><span>Momos · redeemed</span>
+                  <span class="milestone-flag">3 · Badge</span>
+                </div>
+              </div>
+              <div class="stop">
+                <div class="stop-dot filled">🥘</div>
+                <div class="stop-info"><b>Bihar</b><span>Litti Chokha · redeemed</span></div>
+              </div>
+              <div class="stop">
+                <div class="stop-dot filled">🍚</div>
+                <div class="stop-info"><b>Karnataka</b><span>Curd Rice · redeemed</span>
+                  <span class="milestone-flag">6 · Priority Pass</span>
+                </div>
+              </div>
+              <div class="stop">
+                <div class="stop-dot empty">?</div>
+                <div class="stop-info"><b>Gujarat</b><span>not yet redeemed</span></div>
+              </div>
+              <div class="stop">
+                <div class="stop-dot empty">?</div>
+                <div class="stop-info"><b>Kerala</b><span>not yet redeemed</span></div>
+              </div>
+              <div class="stop">
+                <div class="stop-dot empty">?</div>
+                <div class="stop-info"><b>Maharashtra</b><span>not yet redeemed</span>
+                  <span class="milestone-flag">9 · Free Week</span>
+                </div>
+              </div>
+              <div class="stop">
+                <div class="stop-dot empty">?</div>
+                <div class="stop-info"><b>Hyderabad</b><span>not yet redeemed</span>
+                  <span class="milestone-flag">10 · Thali Festival</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ REWARDS ============ -->
+        <div class="view" id="view-rewards">
+          <p class="eyebrow-sm">Your balance</p>
+          <h2 class="screen-title">Rewards</h2>
+          <p class="sub">Earned from redeemed meals, not bookings</p>
+
+          <div class="points-card">
+            <div class="num" id="points-num">640</div>
+            <div class="lbl">POINTS · 60 TO NEXT BADGE</div>
+          </div>
+
+          <div class="ticket" data-reward>
+            <div class="reward-row">
+              <div><p class="reward-name">Free Dessert</p><p class="reward-cost">150 pts</p></div>
+              <button class="btn btn-book btn-small" onclick="toggleRedeem(this)">Redeem</button>
+            </div>
+          </div>
+          <div class="ticket" data-reward>
+            <div class="reward-row">
+              <div><p class="reward-name">Priority Queue — 1 Week</p><p class="reward-cost">6 states · earned</p></div>
+              <button class="btn btn-book btn-small" onclick="toggleRedeem(this)">Claim</button>
+            </div>
+          </div>
+          <div class="ticket" data-reward>
+            <div class="reward-row">
+              <div><p class="reward-name">Free Week Pass</p><p class="reward-cost">9 states · locked</p></div>
+              <button class="btn btn-book btn-small" disabled style="opacity:.5; cursor:not-allowed;">Locked</button>
+            </div>
+          </div>
+
+          <p class="menu-section-title">Your badges</p>
+          <div class="badge-shelf">
+            <div class="badge"><div class="badge-icon">🌅</div><span>Early Bird</span></div>
+            <div class="badge"><div class="badge-icon">🥗</div><span>Green Plate</span></div>
+            <div class="badge"><div class="badge-icon">🚉</div><span>3 States</span></div>
+            <div class="badge"><div class="badge-icon">🏆</div><span>Weekend Warrior</span></div>
+          </div>
+        </div>
+
+        <!-- ============ PROFILE ============ -->
+        <div class="view" id="view-profile">
+          <div class="profile-header">
+            <div class="avatar">AS</div>
+            <div><p class="profile-name">Aarav Shah</p><p class="profile-sub">Hostel 4 · Floor 2 · ₹13,600/mo plan</p></div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box"><div class="n">78</div><div class="l">MEALS BOOKED</div></div>
+            <div class="stat-box"><div class="n">71</div><div class="l">MEALS REDEEMED</div></div>
+            <div class="stat-box"><div class="n warn">7</div><div class="l">TOKENS WASTED</div></div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box"><div class="n">6</div><div class="l">DAY STREAK</div></div>
+            <div class="stat-box"><div class="n">6</div><div class="l">STATES VISITED</div></div>
+            <div class="stat-box"><div class="n">4.1</div><div class="l">AVG RATING GIVEN</div></div>
+          </div>
+
+          <p class="menu-section-title">Settings</p>
+          <div class="settings-list">
+            <div class="settings-row"><span>Dietary preference</span><span class="v">Vegetarian</span></div>
+            <div class="settings-row"><span>Booking reminder</span><span class="v">9:30 PM</span></div>
+            <div class="settings-row"><span>Log out</span><span class="v">→</span></div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="toast" id="toast">Booked</div>
+
+      <div class="tabbar">
+        <button class="tab active" data-view="view-home" onclick="showView('view-home', this)">
+          <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home
+        </button>
+        <button class="tab" data-view="view-menu" onclick="showView('view-menu', this)">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg>Menu
+        </button>
+        <button class="tab" data-view="view-pass" onclick="showView('view-pass', this)">
+          <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18" stroke-dasharray="2 2"/></svg>State Pass
+        </button>
+        <button class="tab" data-view="view-rewards" onclick="showView('view-rewards', this)">
+          <svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M3 9V6a2 2 0 0 1 2-2h2M21 9V6a2 2 0 0 0-2-2h-2M12 4v17M4 9h16"/></svg>Rewards
+        </button>
+        <button class="tab" data-view="view-profile" onclick="showView('view-profile', this)">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.5-4 4.5-6 7-6s5.5 2 7 6"/></svg>Profile
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <p class="footer-note">Prototype for pitch/demo purposes. Menu counts (15/22/10/5), the ₹13,600 fee, 10:30 PM cutoff, and scan-to-redeem flow reflect the real system; dish photos are emoji placeholders standing in for real menu photography.</p>
+
+<script>
+  function showView(id, btn){
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function toggleBook(btn){
+    const ticket = btn.closest('.ticket');
+    ticket.querySelector('.skip-panel')?.classList.remove('show');
+    const now = !btn.classList.contains('booked');
+    btn.classList.toggle('booked', now);
+    btn.textContent = now ? 'Booked ✓' : 'Book';
+    showToast(now ? 'Booked for tomorrow' : 'Booking cancelled');
+  }
+
+  function toggleSkip(btn){
+    const ticket = btn.closest('.ticket');
+    const panel = ticket.querySelector('.skip-panel');
+    panel.classList.toggle('show');
+  }
+
+  function pickReason(chip){
+    chip.parentElement.querySelectorAll('.reason-chip').forEach(c => c.classList.remove('picked'));
+    chip.classList.add('picked');
+    showToast('Feedback logged — thanks, this helps the kitchen');
+  }
+
+  function switchMenuTab(chip, tab){
+    document.querySelectorAll('#view-menu .chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    document.getElementById('menu-list').style.display = tab === 'list' ? 'block' : 'none';
+    document.getElementById('menu-cal').style.display = tab === 'cal' ? 'block' : 'none';
+  }
+
+  function buildCalendar(){
+    const grid = document.getElementById('cal-grid');
+    const specialDays = [4, 9, 15, 22, 28];
+    const today = 14;
+    for(let d = 1; d <= 30; d++){
+      const cell = document.createElement('div');
+      cell.className = 'cal-cell';
+      if(specialDays.includes(d)) cell.classList.add('special');
+      if(d === today) cell.classList.add('today');
+      cell.textContent = d;
+      grid.appendChild(cell);
+    }
+  }
+  buildCalendar();
+
+  function simulateScan(){
+    document.getElementById('scan-btn').style.display = 'none';
+    document.getElementById('rating-row').classList.add('show');
+  }
+
+  function rate(btn){
+    btn.parentElement.querySelectorAll('.rating-emoji').forEach(e => e.classList.remove('picked'));
+    btn.classList.add('picked');
+    showToast('Redeemed! +1 streak day, +1 State Pass stamp');
+    const flame = document.querySelector('.streak-text b');
+    flame.textContent = '7-day redemption streak';
+  }
+
+  function toggleRedeem(btn){
+    const already = btn.textContent.trim() === 'Redeemed';
+    btn.textContent = already ? (btn.dataset.orig || 'Redeem') : 'Redeemed';
+    if(!already){
+      btn.dataset.orig = btn.textContent === 'Redeemed' ? 'Redeem' : btn.textContent;
+      showToast('Redeemed — check your profile');
+    }
+  }
+
+  let toastTimer;
+  function showToast(msg){
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+  }
+
+  // live countdown to 10:30 PM
+  function updateCountdown(){
+    const now = new Date();
+    const cutoff = new Date();
+    cutoff.setHours(22, 30, 0, 0);
+    if(now > cutoff) cutoff.setDate(cutoff.getDate() + 1);
+    const diff = cutoff - now;
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    document.getElementById('countdown').textContent = `${h}h ${m}m`;
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 30000);
+</script>
+</body>
+</html>
